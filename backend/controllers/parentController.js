@@ -1,4 +1,4 @@
-const { User } = require('../models');
+const { User, Enrollment, Course } = require('../models');
 const { hashPassword } = require('../utils/auth');
 const { Op } = require('sequelize');
 
@@ -60,6 +60,19 @@ const getKids = async (req, res) => {
     const kids = await User.findAll({
       where: { parent_id: parentId, role: 'kid' },
       attributes: { exclude: ['password', 'refresh_token'] },
+      include: [
+        {
+          model: Enrollment,
+          as: 'Enrollments',
+          include: [
+            {
+              model: Course,
+              as: 'Course',
+              attributes: ['id', 'title']
+            }
+          ]
+        }
+      ],
       order: [['created_at', 'ASC']]
     });
 

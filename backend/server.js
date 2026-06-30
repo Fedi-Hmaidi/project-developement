@@ -26,7 +26,10 @@ const { initSocket } = require('./utils/notification');
 app.use(helmet({
   crossOriginResourcePolicy: false // Needed so frontend can load local media resources from backend
 }));
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
+  credentials: true
+}));
 app.use(cookieParser());
 app.use(express.json());
 
@@ -51,14 +54,17 @@ const startServer = async () => {
 
   // Sync Database models
   try {
-    // Using alter: true in development to update schemas dynamically
-    await models.sequelize.sync({ alter: true });
+    await models.sequelize.sync();
     console.log('Database tables synchronized successfully.');
-    
-    // Seed default Admin user
-    await seedAdmin();
   } catch (error) {
     console.error('Failed to sync database tables:', error);
+  }
+
+  // Seed default Admin and Parent users
+  try {
+    await seedAdmin();
+  } catch (error) {
+    console.error('Failed to seed default users:', error);
   }
 
   const server = http.createServer(app);
